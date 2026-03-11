@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoVision AI - Car Configurator</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div id="bgParticles"></div>
+
+<header id="appHeader">
+  <div class="logo">
+    <span class="logo-mark">&#9889;</span>
+    <span class="logo-name">AutoVision</span>
+    <span class="logo-ai">AI</span>
+  </div>
+  <div class="header-center">
+    <span id="themeName">Custom Build</span>
+  </div>
+  <div class="header-right">
+    <button class="hdr-btn" id="btnFullscreen" title="Fullscreen (F)">&#9974;</button>
+    <button class="hdr-btn" id="btnReset" title="Reset (Esc)">&#8617;</button>
+    <button class="hdr-btn" id="btnRandom" title="Randomize (R)">&#127922;</button>
+  </div>
+</header>
+
+<div id="app">
+
+  <aside class="panel" id="leftPanel">
+    <div class="panel-scroll">
+
+      <section class="panel-section">
+        <div class="section-hd">
+          <span class="section-icon">&#127912;</span>
+          <span class="section-title">Body Color</span>
+        </div>
+        <div id="colorPalette" class="color-palette"></div>
+        <div class="custom-color-row">
+          <label>Custom</label>
+          <input type="color" id="customColorPicker" value="#c0392b"/>
+          <button class="btn-xs" onclick="applyCustomColor()">Apply</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-hd">
+          <span class="section-icon">&#128760;</span>
+          <span class="section-title">Wheel Style</span>
+        </div>
+        <div id="wheelList" class="option-list"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-hd">
+          <span class="section-icon">&#128161;</span>
+          <span class="section-title">Neon Accent</span>
+        </div>
+        <div id="accentList" class="option-list"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-hd">
+          <span class="section-icon">&#129695;</span>
+          <span class="section-title">Window Tint</span>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="tintSlider" min="0" max="90" value="25" oninput="applyTint(+this.value)"/>
+          <span id="tintLabel">25%</span>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-hd">
+          <span class="section-icon">&#128294;</span>
+          <span class="section-title">Garage Lighting</span>
+        </div>
+        <div id="lightList" class="option-list"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-hd">
+          <span class="section-icon">&#128247;</span>
+          <span class="section-title">Camera Presets</span>
+        </div>
+        <div id="cameraList" class="option-list"></div>
+      </section>
+
+    </div>
+  </aside>
+
+  <div id="viewport">
+    <canvas id="threeCanvas"></canvas>
+    <div id="controlsHint">
+      <span>&#128432; Drag to orbit</span>
+      <span>Scroll to zoom</span>
+      <span>Right-drag to pan</span>
+    </div>
+    <div id="loadingOverlay">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Loading 3D scene...</div>
+    </div>
+    <div id="statsBar">
+      <div class="stat"><div class="stat-lbl">Color</div><div class="stat-val" id="stColor">Crimson Red</div></div>
+      <div class="stat"><div class="stat-lbl">Wheels</div><div class="stat-val" id="stWheels">Sport 5-Spoke</div></div>
+      <div class="stat"><div class="stat-lbl">Accent</div><div class="stat-val" id="stAccent">Cyan</div></div>
+      <div class="stat"><div class="stat-lbl">Tint</div><div class="stat-val" id="stTint">25%</div></div>
+      <div class="stat"><div class="stat-lbl">Scene</div><div class="stat-val" id="stScene">Showroom</div></div>
+    </div>
+    <div id="toast"></div>
+  </div>
+
+  <aside class="panel" id="rightPanel">
+    <div class="panel-scroll">
+
+      <section class="panel-section ai-section">
+        <div class="section-hd">
+          <span class="section-icon">&#129302;</span>
+          <span class="section-title">AI Stylist</span>
+        </div>
+        <p class="ai-hint">Choose a theme or describe your vision.</p>
+        <div id="themeChips" class="chip-grid"></div>
+        <div class="ai-prompt-row">
+          <input type="text" id="aiPrompt" placeholder='e.g. "midnight luxury racer"'/>
+          <button class="btn-generate" id="btnGenerate">Generate</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-hd">
+          <span class="section-icon">&#10024;</span>
+          <span class="section-title">Suggestions</span>
+          <span id="suggCount" class="badge" style="display:none"></span>
+        </div>
+        <div id="suggestions">
+          <div class="sugg-empty">
+            <div class="sugg-empty-icon">&#129302;</div>
+            <p>Select a theme or enter a prompt to generate AI configurations.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-hd">
+          <span class="section-icon">&#128203;</span>
+          <span class="section-title">Active Config</span>
+        </div>
+        <div id="activeConfig" class="config-table">
+          <div class="cfg-row"><span>Body</span><span id="cfgBody">—</span></div>
+          <div class="cfg-row"><span>Wheels</span><span id="cfgWheels">—</span></div>
+          <div class="cfg-row"><span>Accent</span><span id="cfgAccent">—</span></div>
+          <div class="cfg-row"><span>Tint</span><span id="cfgTint">—</span></div>
+          <div class="cfg-row"><span>Lighting</span><span id="cfgLight">—</span></div>
+        </div>
+        <div class="config-actions">
+          <button class="btn-full" onclick="randomize()">&#127922; Randomize</button>
+          <button class="btn-full btn-ghost" onclick="resetAll()">&#8617; Reset</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-hd">
+          <span class="section-icon">&#9000;</span>
+          <span class="section-title">Shortcuts</span>
+        </div>
+        <div class="shortcut-list">
+          <div class="sc"><kbd>1&#8211;6</kbd><span>AI Themes</span></div>
+          <div class="sc"><kbd>R</kbd><span>Randomize</span></div>
+          <div class="sc"><kbd>Esc</kbd><span>Reset</span></div>
+          <div class="sc"><kbd>F</kbd><span>Fullscreen</span></div>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.145.0/examples/js/controls/OrbitControls.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
