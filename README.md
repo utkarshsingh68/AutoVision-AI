@@ -10,6 +10,154 @@
 
 ## Overview
 
+AutoVision AI is an interactive 3D car customization experience built with Three.js and vanilla JavaScript. It simulates a virtual automotive showroom where users can modify a car in real time and receive AI-generated styling suggestions based on themes or natural language prompts.
+
+---
+
+## 1. Features Implemented
+
+### Real-Time Car Customization
+- **18 body color presets** with instant paint application
+- **Custom HEX color picker** for any color
+- **6 wheel styles** — Sport 5-Spoke, Forged Mesh, Gold Luxury, Matte Black, Carbon Fiber, Chrome Mirror
+- **7 neon underglow accent colors** applied to underside strip and point lights
+- **Window tint slider** (0–90%) with real-time glass opacity change
+- **4 garage lighting environments** — Cool Showroom, Warm Luxury, Cyberpunk Neon, Dark Stealth
+
+### Interactive Camera System
+- Free orbit rotation, zoom, and pan via mouse
+- **5 preset camera angles** — Front, Side, Rear, Top, Low — with smooth animated transitions
+
+### 3D Car Model (Procedural)
+- Car body built using **ExtrudeGeometry** from a 2D side profile spline
+- **Vertex deformation** applied for realistic automotive shaping: cabin tapering (tumblehome), fender flares, side curvature, wheel arch cutouts
+- Detailed geometry for headlights, DRL strips, LED tail bar, chrome grille, side mirrors, exhaust pipes, neon underglow strip
+- Wheels with **TorusGeometry** tyres, **CylinderGeometry** rims, brake discs, and configurable spokes
+
+### Showroom Environment
+- Reflective floor with grid overlay
+- Garage walls and ceiling neon strip lights that change color per lighting preset
+- PMREM environment map for metallic surface reflections
+- Physically based rendering with ACES tonemapping and PCF soft shadows
+
+### Additional Features
+- **Randomize** button — picks a full random configuration instantly
+- **Reset** button — restores defaults
+- **Keyboard shortcuts** — 1–6 for AI themes, R to randomize, Esc to reset, F for fullscreen
+- Bottom stats bar showing current color, wheels, accent, tint, and scene
+- Toast notifications for every user action
+
+---
+
+## 2. Generative AI Component
+
+The AI Stylist is a **rule-based generative system** implemented in pure JavaScript — no external API required.
+
+### How It Works
+
+**Theme-based suggestions:**  
+Users click one of 6 theme buttons (Sporty, Luxury, Off-Road, Classic, Stealth, Neon). The system retrieves matching configurations from a curated database and displays 5 suggestion cards.
+
+**Free-text prompt:**  
+Users type a natural language prompt such as `"midnight luxury racer"`. The system processes it as follows:
+
+1. Prompt text is split into individual keywords
+2. Keywords are matched against a theme dictionary (40+ mapped words across 6 themes)
+3. The highest-scoring theme is selected
+4. 3–5 configurations are randomly picked from that theme's dataset
+5. If no keywords match, a random theme is selected — the AI always returns results
+
+**Prompt Blending:**  
+Words from the user's prompt are dynamically injected into the generated suggestion names to make results feel personalized.
+
+- Input: `"midnight luxury racer"`
+- Output suggestion name: `"Midnight Black Diamond"` or `"Midnight Pearl Edition"`
+
+### Configuration Database
+
+The system contains **30 curated configurations** (5 per theme). Each configuration specifies:
+
+| Property | Example |
+|----------|---------|
+| Body color | Onyx Black |
+| Wheel style | Gold Luxury |
+| Accent color | Gold underglow |
+| Window tint | 70% |
+| Lighting preset | Warm Luxury |
+
+Each suggestion card includes the configuration name, a description, full spec summary, and a one-click **Apply** button that instantly applies all settings to the 3D car.
+
+---
+
+## 3. Instructions for Interacting with the Project
+
+### How to Run
+
+1. Open the `CAR GAME/` folder
+2. Double-click `index.html` — opens directly in Chrome / Edge / Firefox
+3. No installation, build step, or API keys required
+4. Internet connection needed only to load Three.js from CDN on first load
+
+### Using the App
+
+**Left Panel — Manual Customization:**
+1. Click any **color swatch** to repaint the car (or use the custom color picker)
+2. Click a **wheel style** to swap the rims and spokes
+3. Click a **neon accent** to change the underglow color
+4. Drag the **tint slider** to darken or lighten the windows
+5. Click a **lighting preset** to change the full garage atmosphere
+6. Click a **camera preset** to jump to a new viewpoint (Front, Side, Rear, Top, Low)
+
+**Right Panel — AI Stylist:**
+1. Click any **theme chip** (Sporty / Luxury / Off-Road / Classic / Stealth / Neon) to generate 5 AI suggestions for that style
+2. Or type a **free-text prompt** (e.g. `"dark ghost car"`, `"luxury gold racer"`) and click **Generate**
+3. Click any **suggestion card** to instantly apply the full configuration to the car
+
+**Camera Controls (3D Viewport):**
+
+| Action | Control |
+|--------|---------|
+| Rotate | Left mouse drag |
+| Zoom | Scroll wheel |
+| Pan | Right mouse drag |
+
+**Keyboard Shortcuts:**
+
+| Key | Action |
+|-----|--------|
+| `1` – `6` | Trigger AI themes (Sporty → Neon) |
+| `R` | Randomize full configuration |
+| `Esc` | Reset to defaults |
+| `F` | Toggle fullscreen |
+
+---
+
+## Project Structure
+
+```
+CAR GAME/
+├── index.html    — App shell, three-panel layout, CDN script tags
+├── style.css     — Dark automotive UI styling and animations
+├── app.js        — 3D scene, car builder, customization logic, AI system
+└── README.md     — This file
+```
+
+## Technologies Used
+
+- Three.js r145 (via jsDelivr CDN)
+- OrbitControls
+- WebGL Renderer — ACES tonemapping, PCFSoftShadowMap, sRGB output
+- HTML5 / CSS3 / Vanilla JavaScript — no frameworks
+
+---
+
+**Author:** Utkarsh Kumar  
+*AI Developer | Interactive Systems Enthusiast*
+
+---
+
+## Overview
+
 AutoVision AI is an interactive 3D car customization experience that allows users to configure a vehicle in real time while receiving intelligent styling suggestions powered by a generative AI-inspired system.
 
 The application simulates a virtual automotive showroom, where users can experiment with different design combinations such as paint colors, wheel styles, lighting environments, and aesthetic accents.
